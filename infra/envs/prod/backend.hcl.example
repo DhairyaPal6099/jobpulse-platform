@@ -1,0 +1,7 @@
+# Copy to backend.hcl (gitignored) and fill in from `terraform output backend_config` in infra/bootstrap.
+# Then: terraform init -backend-config=backend.hcl
+resource_group_name  = "rg-jobpulse-tfstate"
+storage_account_name = "stjobpulsetfxxxxxx"
+container_name       = "tfstate"
+key                  = "prod.tfstate"
+use_azuread_auth     = true
