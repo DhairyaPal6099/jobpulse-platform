@@ -1,0 +1,4 @@
+# Copy to dev.local.tfvars (gitignored) for values that shouldn't be in git.
+# Then: terraform plan -var-file=dev.local.tfvars
+api_server_authorized_ip_ranges = ["203.0.113.10/32"] # your public IP
+alert_emails                    = ["you@example.com"]
