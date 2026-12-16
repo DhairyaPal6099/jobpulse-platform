@@ -1,0 +1,40 @@
+# Checkov scans the modules statically, so it flags settings that are deliberately cheap in dev even
+# when prod turns them on through variables. Every exception below is a conscious decision with a
+# reason, not a silenced warning. Anything not listed here fails CI.
+framework:
+  - terraform
+compact: true
+quiet: true
+skip-check:
+  # --- On in prod via variables, off in dev to keep cost near zero ---------------------------
+  - CKV_AZURE_170  # AKS paid SLA tier: prod uses sku_tier = Standard
+  - CKV_AZURE_141  # AKS local accounts: disabled in prod (aks_entra_rbac_enabled = true)
+  - CKV_AZURE_232  # System pool isolation: prod sets critical_addons_only = true
+  - CKV_AZURE_110  # Key Vault purge protection: prod only; dev must destroy cleanly
+  - CKV_AZURE_42   # Key Vault recoverable: same as above (soft delete is always on, 7 days)
+  - CKV_AZURE_189  # Key Vault public access: disabled in prod with private endpoints
+  - CKV_AZURE_109  # Key Vault firewall: default Deny in prod with private endpoints
+  - CKV_AZURE_136  # Postgres geo-redundant backup: prod only
+  # --- ACR Premium-only features; prod is Premium, dev is Basic ------------------------------
+  - CKV_AZURE_163  # Vulnerability scanning: images are scanned with Trivy in CI instead
+  - CKV_AZURE_164  # Content trust: image signing is planned with cosign (roadmap)
+  - CKV_AZURE_165  # Geo-replication: single-region design
+  - CKV_AZURE_166  # Quarantine: covered by the Trivy gate in CI
+  - CKV_AZURE_167  # Untagged manifest retention: Premium only
+  - CKV_AZURE_233  # Zone redundancy: Premium only
+  - CKV_AZURE_237  # Dedicated data endpoints: Premium only
+  # --- Accepted for this design ---------------------------------------------------------------
+  - CKV_AZURE_115  # Private cluster: needs a jump box/VPN; API access is limited by authorized IP ranges
+  - CKV_AZURE_117  # Disk encryption set (CMK): platform-managed keys are sufficient here
+  - CKV_AZURE_226  # Ephemeral OS disks: depend on VM cache size; B-series dev nodes don't support them
+  - CKV_AZURE_227  # Encryption at host: needs a subscription feature registration
+  - CKV2_AZURE_57  # Postgres private endpoint: uses VNet integration (private IP only) instead
+  - CKV_AZURE_160  # Port 80 inbound: needed for HTTP->HTTPS redirect and Let's Encrypt HTTP-01
+  - CKV_AZURE_41   # Secret expiry: the generated DB password has no natural expiry; rotation is on the roadmap
+  # --- Terraform state storage account (bootstrap) -------------------------------------------
+  - CKV_AZURE_59   # Public network access: CI runners need to reach it; keys disabled, Entra ID only
+  - CKV2_AZURE_33  # Private endpoint: same reason
+  - CKV_AZURE_206  # Replication: LRS plus blob versioning is enough for state
+  - CKV2_AZURE_1   # Customer-managed key: platform-managed keys are sufficient
+  - CKV_AZURE_33   # Queue logging: no queues are used
+  - CKV2_AZURE_21  # Blob read logging: low value for a state container
