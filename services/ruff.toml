@@ -1,0 +1,13 @@
+# Lint and format rules for every Python service.
+line-length = 100
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["S101"] # assert is how pytest works
+
+[lint.per-file-ignores]
+"**/tests/**" = ["S105", "S106"] # test fixtures use fake passwords
+
+[lint.isort]
+known-first-party = ["jobpulse_common"]
