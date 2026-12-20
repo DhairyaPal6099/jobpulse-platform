@@ -41,3 +41,17 @@ def test_json_formatter_includes_extra_fields():
     assert entry["msg"] == "hello"
     assert entry["service"] == "parser-worker"
     assert entry["topic"] == "job-postings-raw"
+
+
+def test_csv_list_reads_comma_separated_env(monkeypatch):
+    from pydantic_settings import BaseSettings, SettingsConfigDict
+
+    from jobpulse_common.config import CsvList
+
+    class _Settings(BaseSettings):
+        model_config = SettingsConfigDict(env_prefix="T_")
+        items: CsvList = []
+
+    monkeypatch.setenv("T_ITEMS", " a, b ,,c ")
+    assert _Settings().items == ["a", "b", "c"]
+    assert _Settings(items=["x"]).items == ["x"]

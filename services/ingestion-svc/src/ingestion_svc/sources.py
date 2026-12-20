@@ -5,12 +5,13 @@ import json
 import logging
 from collections.abc import Iterator
 from importlib import resources
-from typing import Annotated, Protocol
+from typing import Protocol
 
 import httpx
-from pydantic import Field, SecretStr, field_validator
-from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from jobpulse_common.config import CsvList
 from jobpulse_common.events import RawJobPosting
 
 log = logging.getLogger(__name__)
@@ -20,7 +21,7 @@ class IngestSettings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="INGEST_", extra="ignore")
 
     # Comma-separated in the environment: INGEST_SOURCES=hn,adzuna
-    sources: Annotated[list[str], NoDecode] = Field(default=["sample"])
+    sources: CsvList = Field(default=["sample"])
     keywords: str = "devops kubernetes"
     max_per_source: int = 100
 
@@ -30,13 +31,6 @@ class IngestSettings(BaseSettings):
 
     usajobs_api_key: SecretStr | None = None
     usajobs_user_agent: str | None = None  # USAJobs wants the email you registered with
-
-    @field_validator("sources", mode="before")
-    @classmethod
-    def split_csv(cls, value: object) -> object:
-        if isinstance(value, str):
-            return [s.strip() for s in value.split(",") if s.strip()]
-        return value
 
 
 class Source(Protocol):

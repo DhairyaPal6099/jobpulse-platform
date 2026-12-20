@@ -9,10 +9,21 @@ The same image runs locally and on AKS; only the environment changes:
 
 from enum import StrEnum
 from functools import lru_cache
+from typing import Annotated
 from urllib.parse import quote_plus
 
-from pydantic import Field, SecretStr
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import BeforeValidator, Field, SecretStr
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+
+def _split_csv(value: object) -> object:
+    if isinstance(value, str):
+        return [item.strip() for item in value.split(",") if item.strip()]
+    return value
+
+
+# A list setting written as "a,b,c" in the environment instead of JSON.
+CsvList = Annotated[list[str], NoDecode, BeforeValidator(_split_csv)]
 
 
 class KafkaAuth(StrEnum):
